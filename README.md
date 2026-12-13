@@ -1227,94 +1227,27 @@ cd YOUR_REPOSITORY
 
 ### 3. Configure Environment Variables
 
-Create `.env` files in the frontend, gateway, and individual backend service directories wherever required by the application.
+Copy each `.env.example` file to `.env` in the same directory, then replace
+the placeholders with your local configuration:
 
-Example backend environment configuration:
+| Template | Configuration |
+|---|---|
+| `frontend/.env.example` | Gateway URL, Firebase web API key, Razorpay public key |
+| `backend/gateway/.env.example` | Gateway port, frontend origin, Redis URL, and service URLs |
+| `backend/services/auth/.env.example` | Auth port, MongoDB URL, and Redis URL |
+| `backend/services/billing/.env.example` | Billing port, MongoDB/Redis URLs, and Razorpay keys |
+| `backend/services/interview/.env.example` | Interview port, MongoDB/Redis URLs, and Groq key |
+| `backend/services/resume/.env.example` | Resume port, MongoDB/Redis URLs, and Groq key |
+| `backend/services/roadmap/.env.example` | Roadmap port, MongoDB/Redis URLs, Groq key, and YouTube API key |
 
-1. Frontend — frontend/.env.example
-VITE_API_URL=http://localhost:8000
+The backend examples use local MongoDB and Redis URLs. Replace them with your
+MongoDB Atlas or Redis Cloud URLs if you use hosted services. The Firebase
+Admin SDK also requires its service-account JSON file at
+`backend/services/auth/serviceAccountKey.json`; keep that private file out of
+version control.
 
-VITE_FIREBASE_API_KEY=your_firebase_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your_firebase_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-VITE_FIREBASE_APP_ID=your_firebase_app_id
-
-VITE_RAZORPAY_KEY_ID=your_razorpay_key_id
-
-
-2. API Gateway — backend/gateway/.env.example
-PORT=8000
-
-AUTH_SERVICE_URL=http://localhost:8001
-RESUME_SERVICE_URL=http://localhost:8002
-INTERVIEW_SERVICE_URL=http://localhost:8003
-ROADMAP_SERVICE_URL=http://localhost:8004
-BILLING_SERVICE_URL=http://localhost:8005
-
-
-3. Auth Service — backend/services/auth/.env.example
-PORT=8001
-
-MONGODB_URL=your_mongodb_connection_string
-REDIS_URL=your_redis_connection_string
-
-FIREBASE_PROJECT_ID=your_firebase_project_id
-FIREBASE_CLIENT_EMAIL=your_firebase_service_account_email
-FIREBASE_PRIVATE_KEY="your_firebase_private_key"
-
-
-4. Resume Service — backend/services/resume/.env.example
-PORT=8002
-
-MONGODB_URL=your_mongodb_connection_string
-REDIS_URL=your_redis_connection_string
-
-GEMINI_API_KEY=your_gemini_api_key
-
-
-5. Interview Service — backend/services/interview/.env.example
-PORT=8003
-
-MONGODB_URL=your_mongodb_connection_string
-REDIS_URL=your_redis_connection_string
-
-GROQ_API_KEY=your_groq_api_key
-
-
-6. Roadmap Service — backend/services/roadmap/.env.example
-PORT=8004
-
-MONGODB_URL=your_mongodb_connection_string
-REDIS_URL=your_redis_connection_string
-
-GEMINI_API_KEY=your_gemini_api_key
-
-
-7. Billing Service — backend/services/billing/.env.example
-PORT=8005
-
-MONGODB_URL=your_mongodb_connection_string
-REDIS_URL=your_redis_connection_string
-
-RAZORPAY_KEY_ID=your_razorpay_key_id
-RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-
-Configure the following integrations as required:
-
-- MongoDB connection string
-- Redis connection string
-- Groq API key
-- Firebase configuration
-- Razorpay API credentials
-- Frontend and backend service URLs
-
-**Important:** The variable names above are illustrative. Use the exact environment variable names expected by each service's source code.
-
-For frontend configuration, create the required Vite environment variables in `.env` (for example, `VITE_API_URL` if your application uses it).
-
-Never commit actual API keys, passwords, database credentials, or `.env` files to GitHub.
+Never commit actual API keys, passwords, database credentials, service-account
+files, or `.env` files to GitHub.
 
 ### 4. Install Dependencies
 
@@ -1383,6 +1316,20 @@ npm run dev
 ```
 
 Open the local URL displayed by Vite in your browser.
+
+### One-click startup on Windows
+
+After configuring the required `.env` files and placing the Firebase Admin
+service-account file at `backend/services/auth/serviceAccountKey.json`, make
+sure Docker Desktop is running and double-click `start-project.bat` from the
+repository folder. It starts Redis, installs dependencies if needed, and opens
+the frontend, API gateway, and backend services in separate terminals.
+
+To stop the app, close those terminals. Stop Redis with:
+
+```bash
+docker compose -f backend/docker-compose.yml stop redis
+```
 
 ---
 
