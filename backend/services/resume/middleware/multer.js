@@ -1,9 +1,11 @@
 import fs from "fs"
+import os from "os"
+import path from "path"
 import multer from "multer"
-const uploadPath="../uploads"
+const uploadPath = path.join(os.tmpdir(), "multi-ai-resume-uploads")
 
 if(!fs.existsSync(uploadPath)){
-    fs.mkdirSync(uploadPath)
+    fs.mkdirSync(uploadPath, { recursive: true })
 }
 
 

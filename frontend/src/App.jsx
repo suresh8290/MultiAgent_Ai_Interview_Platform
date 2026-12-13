@@ -38,6 +38,10 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (loading || !user) {
+      return;
+    }
+
     const getResumeData = async () => {
       try {
         const result = await getResume();
@@ -48,7 +52,7 @@ function App() {
     };
 
     getResumeData();
-  }, [dispatch]);
+  }, [dispatch, loading, user]);
 
   if (loading) {
     return (

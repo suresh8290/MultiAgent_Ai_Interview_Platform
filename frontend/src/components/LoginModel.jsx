@@ -19,7 +19,10 @@ function LoginModel({ onclose , setUser }) {
             onclose();
         }
         catch(error){
-            console.log(error);
+            console.error(
+                "Google sign-in failed:",
+                error.response?.data ?? error.message
+            );
         }
      }
 

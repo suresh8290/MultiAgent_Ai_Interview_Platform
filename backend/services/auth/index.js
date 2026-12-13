@@ -21,7 +21,16 @@ app.use("/",authRouter)
 
     
 
-app.listen(PORT, ()=>{
-    console.log(`auth started on ${PORT}`)
-    connectDB();
-})
+const startServer = async () => {
+    try {
+        await connectDB()
+        app.listen(PORT, () => {
+            console.log(`auth started on ${PORT}`)
+        })
+    } catch (error) {
+        console.error("Auth service failed to connect to MongoDB:", error)
+        process.exit(1)
+    }
+}
+
+startServer()

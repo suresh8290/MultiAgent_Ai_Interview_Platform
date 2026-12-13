@@ -36,9 +36,9 @@ export const GoogleAuth =async (req,res)=>{
     }), "EX",7*24*60*60)  
 
     res.cookie("session", sessionId, {
-        httponly:true,
-        secure:true,
-        sameSite:"none",
+        httpOnly:true,
+        secure:false,
+        sameSite:"lax",
         maxAge: 7*24*60*60*1000
     })
 
