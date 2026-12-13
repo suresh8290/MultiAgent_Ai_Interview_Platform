@@ -1,70 +1,80 @@
-# Multi.AI System Architecture
+# 🏗️ Multi.AI | System Architecture
 
-The diagram is simplified for a college presentation slide. It shows the
-platform's main components and integrations; AI agents are part of their
-respective services, not separate microservices.
+### From candidate to AI-powered career preparation
 
 ```mermaid
 flowchart LR
-    U[Candidate] --> UI["React Web App"]
-    UI <-->|"Google sign-in"| FB["Firebase Authentication"]
-    UI -->|"REST API"| GW["API Gateway<br/>Express"]
+    C(["🎓 Candidate"]) --> WEB["💻 Multi.AI Web App<br/>React"]
+    WEB -->|"API requests"| API["🚦 API Gateway<br/>Express"]
+    WEB -. "Google sign-in" .-> FIREBASE["🔐 Firebase Auth"]
 
-    subgraph Backend["Backend Microservices"]
+    subgraph SERVICES["⚙️ BACKEND SERVICES"]
         direction TB
-        AUTH["Auth Service"]
-        RES["Resume Service<br/>PDF analysis"]
-        INT["Interview Service<br/>AI interview + feedback"]
-        ROAD["Roadmap Service<br/>Personalized learning"]
-        BILL["Billing Service<br/>Payments"]
+        AUTH["🔐 Auth"]
+        RESUME["📄 Resume AI"]
+        INTERVIEW["🎤 Interview AI"]
+        ROADMAP["🗺️ Roadmap AI"]
+        BILLING["💳 Billing"]
     end
 
-    GW --> AUTH
-    GW --> RES
-    GW --> INT
-    GW --> ROAD
-    GW --> BILL
+    API --> AUTH
+    API --> RESUME
+    API --> INTERVIEW
+    API --> ROADMAP
+    API --> BILLING
 
-    AUTH -->|"verify identity"| FB
-    GW -. "sessions" .-> REDIS[("Redis<br/>Sessions + cache")]
+    AUTH -. "verify identity" .-> FIREBASE
+
+    subgraph DATA["🗄️ DATA"]
+        direction TB
+        MONGO[("MongoDB<br/>Persistent records")]
+        REDIS[("Redis<br/>Sessions + cache")]
+    end
+
+    AUTH --> MONGO
+    RESUME --> MONGO
+    INTERVIEW --> MONGO
+    ROADMAP --> MONGO
+    BILLING --> MONGO
+
+    API -. "session lookup" .-> REDIS
     AUTH -. "sessions" .-> REDIS
-    RES -. "cache" .-> REDIS
-    INT -. "cache" .-> REDIS
-    ROAD -. "cache" .-> REDIS
+    RESUME -. "cache" .-> REDIS
+    INTERVIEW -. "cache" .-> REDIS
+    ROADMAP -. "cache" .-> REDIS
 
-    AUTH --> DB[("MongoDB<br/>Persistent data")]
-    RES --> DB
-    INT --> DB
-    ROAD --> DB
-    BILL --> DB
+    subgraph EXTERNAL["✨ AI & EXTERNAL SERVICES"]
+        direction TB
+        GROQ["🤖 Groq LLM"]
+        YOUTUBE["▶️ YouTube API"]
+        RAZORPAY["💰 Razorpay"]
+    end
 
-    RES -->|"AI analysis"| GROQ["Groq LLM"]
-    INT -->|"questions + feedback"| GROQ
-    ROAD -->|"roadmap generation"| GROQ
-    ROAD --> YT["YouTube Data API"]
-    BILL --> RZ["Razorpay"]
+    RESUME -->|"resume analysis"| GROQ
+    INTERVIEW -->|"questions + feedback"| GROQ
+    ROADMAP -->|"learning plans"| GROQ
+    ROADMAP --> YOUTUBE
+    BILLING --> RAZORPAY
 
-    classDef client fill:#e8f1ff,stroke:#3674c5,color:#142b4a
-    classDef backend fill:#eaf7ed,stroke:#3a8b50,color:#15391e
-    classDef data fill:#fff4dc,stroke:#c58a16,color:#4a340b
-    classDef external fill:#f4eaff,stroke:#8752b5,color:#321d45
-    class U,UI client
-    class GW,AUTH,RES,INT,ROAD,BILL backend
-    class REDIS,DB data
-    class FB,GROQ,YT,RZ external
+    classDef client fill:#e8f1ff,stroke:#3973b9,color:#17365d,stroke-width:2px
+    classDef gateway fill:#dcecff,stroke:#3973b9,color:#17365d,stroke-width:2px
+    classDef service fill:#e8f5e9,stroke:#4d8b57,color:#214d29,stroke-width:2px
+    classDef data fill:#fff3d6,stroke:#c58a16,color:#5b4000,stroke-width:2px
+    classDef external fill:#f1e7fa,stroke:#8752b5,color:#43235d,stroke-width:2px
+
+    class C,WEB client
+    class API gateway
+    class AUTH,RESUME,INTERVIEW,ROADMAP,BILLING service
+    class MONGO,REDIS data
+    class FIREBASE,GROQ,YOUTUBE,RAZORPAY external
+    style SERVICES fill:#f4fbf4,stroke:#4d8b57,stroke-width:2px
+    style DATA fill:#fffbef,stroke:#c58a16,stroke-width:2px
+    style EXTERNAL fill:#faf5ff,stroke:#8752b5,stroke-width:2px
 ```
 
-## Slide summary
+> **Simple flow:** Candidate → Web App → API Gateway → AI-powered services → Results
 
-- **Frontend:** React web app for authentication, interviews, resumes,
-  roadmaps, and billing.
-- **Gateway:** Central Express entry point routes API requests and checks
-  sessions for protected services.
-- **Services:** Auth, Resume, Interview, Roadmap, and Billing services handle
-  their own domain responsibilities.
-- **Data and integrations:** MongoDB stores persistent records; Redis supports
-  sessions and caching; Firebase, Groq, YouTube, and Razorpay provide external
-  capabilities.
+**Color key:** 🔵 App & gateway · 🟢 Backend services · 🟡 Data · 🟣 External tools
 
-Each service connects to MongoDB using its configured `MONGODB_URL`; the
-diagram groups the database connections for readability.
+*Each service uses its configured MongoDB connection. The AI agents run inside
+their respective services; they are not separate microservices.*
